@@ -6,10 +6,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f1f3f2;--surface:#fff;--ink:#12292b;--muted:#566a6c;--line:#d5dcdb;--accent:#e2503b;--accent-ink:#fff;--teal:#0f5257}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1c1d;--surface:#172a2c;--ink:#e9f0ef;--muted:#9bb0b1;--line:#27403f;--accent:#ff7a63;--accent-ink:#1a0c09;--teal:#6fd0d4}}
+:root{--bg:#e6f2f1;--surface:rgba(255,255,255,.5);--ink:#10272a;--muted:#46605f;--line:rgba(255,255,255,.7);--accent:#d9452f;--accent-ink:#fff;--teal:#0b5560;
+--glass:rgba(255,255,255,.42);--glass-hi:rgba(255,255,255,.64);--rim:rgba(255,255,255,.8);--shadow:0 8px 30px rgba(20,60,70,.14);--dlg:rgba(255,255,255,.74);
+--b1:#5fd4d0;--b2:#b69cff;--b3:#ffb4a0}
+@media (prefers-color-scheme:dark){:root{--bg:#07171a;--surface:rgba(255,255,255,.07);--ink:#eaf3f2;--muted:#a3bbbc;--line:rgba(255,255,255,.14);--accent:#ff7a63;--accent-ink:#1a0c09;--teal:#7fe0e3;
+--glass:rgba(255,255,255,.08);--glass-hi:rgba(255,255,255,.16);--rim:rgba(255,255,255,.22);--shadow:0 8px 30px rgba(0,0,0,.4);--dlg:rgba(14,32,36,.74);
+--b1:#0f7f86;--b2:#4b2fa3;--b3:#a2402f}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif}
+body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.8;background:radial-gradient(45vmax 45vmax at 8% 6%,var(--b1),transparent 65%),radial-gradient(50vmax 50vmax at 96% 28%,var(--b2),transparent 65%),radial-gradient(55vmax 55vmax at 38% 106%,var(--b3),transparent 65%)}
 h1,h2,h3,button,input,select,.sans{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
 header{padding:48px 20px 24px;max-width:1100px;margin:0 auto}
 h1{font-size:clamp(2.6rem,9vw,5.5rem);line-height:.95;margin:0 0 14px;font-weight:800;letter-spacing:-.03em;color:var(--teal)}
@@ -50,6 +56,22 @@ textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-ra
 .note{font-size:.85rem;color:var(--muted)}
 footer{max-width:1100px;margin:0 auto;padding:0 20px 40px}
 @media (max-width:520px){.d-top{flex-direction:column}}
+/* Glass coating */
+.card,input,select,textarea,.chip,.close{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--shadow),inset 0 1px 0 var(--rim)}
+.card{border-radius:20px;transition:transform .2s ease,background .2s ease}
+.card:hover{background:var(--glass-hi);transform:translateY(-4px)}
+.card:active{transform:scale(.97)}
+input,select,textarea{border-radius:14px}
+.chip{border-radius:99px}
+.close{border-radius:50%}
+.btn{background:linear-gradient(180deg,rgba(255,140,115,.95),rgba(214,70,50,.95));color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:99px;box-shadow:0 6px 18px rgba(214,70,50,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.6}
+dialog{background:var(--dlg);border:1px solid var(--rim);border-radius:28px;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,30,35,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.d-top{border-bottom-color:var(--rim)}
+@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
 </style>
 </head>
 <body>

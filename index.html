@@ -83,7 +83,7 @@ footer{max-width:1100px;margin:0 auto;padding:0 20px 40px}
       <select id="rs" aria-label="Rating"><option value="5">5 – Loved it</option><option value="4">4 – Really good</option><option value="3">3 – It was fine</option><option value="2">2 – Not great</option><option value="1">1 – Skip it</option></select>
       <textarea id="rt" placeholder="What did you think? Keep it honest and spoiler-free." maxlength="500" required aria-label="Review text"></textarea>
       <button class="btn" type="submit" style="justify-self:start">Post review</button>
-      <span class="note">Reviews you post are saved in this browser only for now.</span>
+      <span class="note" id="rmsg">Reviews are public and shown to everyone who visits.</span>
     </form>
   </div>
 </dialog>
@@ -102,7 +102,14 @@ async function tmdb(path,params={}){
 }
 let country="LK";try{country=localStorage.getItem("country")||"LK"}catch(e){}
 $("country").innerHTML=Object.entries(COUNTRIES).map(([c,n])=>`<option value="${c}"${c===country?" selected":""}>${n}</option>`).join("");
-let store={};try{store=JSON.parse(localStorage.getItem("reviews")||"{}")}catch(e){}
+const SB_URL="https://loaccpaxyropvhilphny.supabase.co";
+const SB_KEY="sb_publishable_5b-6z1nJzYhCxtsdUaowUw_Tl3H-p6a";
+const SBH={apikey:SB_KEY};
+async function sbGet(id){
+  const r=await fetch(`${SB_URL}/rest/v1/reviews?movie_id=eq.${id}&select=name,rating,body,created_at&order=created_at.desc&limit=50`,{headers:SBH});
+  if(!r.ok)throw new Error("reviews");
+  return r.json();
+}
 
 let page=1,mode="popular",term="";
 async function load(reset){
@@ -135,8 +142,8 @@ async function openMovie(id){
   $("where").innerHTML="";$("revs").innerHTML="";
   $("dlg").showModal();
   try{
-    const [m,p,r]=await Promise.all([tmdb("/movie/"+id),tmdb(`/movie/${id}/watch/providers`),tmdb(`/movie/${id}/reviews`)]);
-    cur={id,tmdbRevs:r.results||[]};provs=p.results||{};
+    const [m,p,r,sb]=await Promise.all([tmdb("/movie/"+id),tmdb(`/movie/${id}/watch/providers`),tmdb(`/movie/${id}/reviews`),sbGet(id).catch(()=>null)]);
+    cur={id,tmdbRevs:r.results||[],sbRevs:sb||[],sbFail:sb===null};provs=p.results||{};
     $("dt").textContent=m.title;
     $("dm").textContent=[(m.release_date||"").slice(0,4),(m.genres||[]).map(g=>g.name).join(", "),m.runtime?m.runtime+" min":"",m.vote_average?"TMDB score "+m.vote_average.toFixed(1):""].filter(Boolean).join(" · ");
     $("ds").textContent=m.overview||"No description available yet.";
@@ -151,15 +158,25 @@ function showWhere(){
   $("where").innerHTML=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"");
 }
 function showRevs(){
-  const mine=(store[cur.id]||[]).map(r=>`<div class="rev"><div class="sans">${esc(r[0])} · ${esc(r[1])}/5</div><p>${esc(r[2])}</p></div>`).join("");
+  const mine=(cur.sbRevs||[]).map(r=>`<div class="rev"><div class="sans">${esc(r.name)} · ${esc(r.rating)}/5</div><p>${esc(r.body)}</p></div>`).join("");
+  const fail=cur.sbFail?`<p class="note">Visitor reviews couldn’t load right now.</p>`:"";
   const theirs=(cur.tmdbRevs||[]).slice(0,4).map(r=>{const t=r.content.length>400?r.content.slice(0,400)+"…":r.content;const s=r.author_details&&r.author_details.rating;return `<div class="rev"><div class="sans">${esc(r.author)}${s?" · "+s+"/10":""} · from TMDB</div><p>${esc(t)}</p></div>`}).join("");
-  $("revs").innerHTML=(mine+theirs)||`<p class="note">No reviews yet. Be the first to write one below.</p>`;
+  $("revs").innerHTML=fail+((mine+theirs)||`<p class="note">No reviews yet. Be the first to write one below.</p>`);
 }
-$("rf").addEventListener("submit",e=>{
+$("rf").addEventListener("submit",async e=>{
   e.preventDefault();
-  (store[cur.id]=store[cur.id]||[]).push([$("rn").value.trim(),$("rs").value,$("rt").value.trim()]);
-  try{localStorage.setItem("reviews",JSON.stringify(store))}catch(err){}
-  $("rt").value="";showRevs();
+  const btn=$("rf").querySelector("button");
+  let last=0;try{last=+localStorage.getItem("lastPost")||0}catch(err){}
+  if(Date.now()-last<30000){$("rmsg").textContent="Please wait a few seconds before posting again.";return}
+  btn.disabled=true;$("rmsg").textContent="Posting…";
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/reviews`,{method:"POST",headers:{...SBH,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({movie_id:+cur.id,name:$("rn").value.trim(),rating:+$("rs").value,body:$("rt").value.trim()})});
+    if(!r.ok)throw new Error("post");
+    try{localStorage.setItem("lastPost",String(Date.now()))}catch(err){}
+    $("rt").value="";$("rmsg").textContent="Thanks! Your review is posted.";
+    cur.sbRevs=await sbGet(cur.id);cur.sbFail=false;showRevs();
+  }catch(err){$("rmsg").textContent="Couldn’t post your review. Please try again."}
+  btn.disabled=false;
 });
 $("x").onclick=()=>$("dlg").close();
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});

@@ -81,6 +81,9 @@ textarea{min-height:80px;resize:vertical;font:inherit}
 .note{font-size:.85rem;color:var(--muted)}
 footer{width:calc(100% - 32px);max-width:1068px;margin:10px auto calc(40px + env(safe-area-inset-bottom,0px));padding:20px 22px;border-radius:22px;background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 footer img{display:block;margin-bottom:10px}
+button.chip{color:var(--ink);cursor:pointer}
+.chip.add:hover:not(:disabled){background:var(--glass-hi)}
+.chip.add:disabled{opacity:.45;cursor:default}
 @media (max-width:520px){.d-top{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){body::before{animation:none}.card,.btn{transition:none}}
 </style>
@@ -189,8 +192,8 @@ async function openMovie(id){
   $("where").innerHTML="";$("revs").innerHTML="";
   $("dlg").showModal();
   try{
-    const [m,p,r,sb]=await Promise.all([tmdb("/movie/"+id),tmdb(`/movie/${id}/watch/providers`),tmdb(`/movie/${id}/reviews`),sbGet(id).catch(()=>null)]);
-    cur={id,tmdbRevs:r.results||[],sbRevs:sb||[],sbFail:sb===null};provs=p.results||{};
+    const [m,p,r,sb,av]=await Promise.all([tmdb("/movie/"+id),tmdb(`/movie/${id}/watch/providers`),tmdb(`/movie/${id}/reviews`),sbGet(id).catch(()=>null),sbAvail(id).catch(()=>[])]);
+    cur={id,tmdbRevs:r.results||[],sbRevs:sb||[],sbFail:sb===null,avail:av||[]};provs=p.results||{};
     $("dt").textContent=m.title;cur.title=m.title;
     $("dm").textContent=[(m.release_date||"").slice(0,4),(m.genres||[]).map(g=>g.name).join(", "),m.runtime?m.runtime+" min":"",m.vote_average?"TMDB score "+m.vote_average.toFixed(1):""].filter(Boolean).join(" · ");
     $("ds").textContent=m.overview||"No description available yet.";
@@ -198,21 +201,50 @@ async function openMovie(id){
     showWhere();showRevs();
   }catch(e){$("dt").textContent="Couldn’t load this movie";}
 }
+const SERVICES=["Netflix","Prime Video","Apple TV","Disney+","YouTube","Google Play","Max","Other"];
+async function sbAvail(id){
+  const r=await fetch(`${SB_URL}/rest/v1/availability?movie_id=eq.${id}&select=country,service&limit=1000`,{headers:SBH});
+  if(!r.ok)throw new Error("avail");
+  return r.json();
+}
+function getSeen(){try{return JSON.parse(localStorage.getItem("seen")||"{}")}catch(e){return {}}}
+function communityHTML(){
+  const rows=(cur.avail||[]).filter(a=>a.country===country);
+  const counts={};rows.forEach(a=>counts[a.service]=(counts[a.service]||0)+1);
+  const list=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const seen=getSeen();
+  return `<div class="kind" style="margin-top:18px">Reported by viewers in ${esc(COUNTRIES[country])}</div>`+
+    (list.length?`<div class="chips">${list.map(([sv,n])=>`<span class="chip">${esc(sv)} · ${n}</span>`).join("")}</div>`:`<p class="note">No reports yet. Be the first!</p>`)+
+    `<div class="kind" style="margin-top:14px">Watched it here? Tap where, to help others</div><div class="chips">${SERVICES.map(sv=>`<button type="button" class="chip add" data-svc="${esc(sv)}"${seen[cur.id+"|"+country+"|"+sv]?" disabled":""}>+ ${esc(sv)}</button>`).join("")}</div><p class="note" id="amsg"></p>`;
+}
 function showWhere(){
   const c=(provs||{})[country];
   const T=["flatrate","free","ads","rent","buy"];
   const gs=cur&&cur.title?`<p class="note" style="margin-top:14px"><a href="https://www.google.com/search?q=${encodeURIComponent(cur.title+" where to watch")}" target="_blank" rel="noopener" style="color:var(--teal)">Not sure? Check on Google what’s available where you live →</a></p>`:"";
-  if(!c||!T.some(k=>c[k]&&c[k].length)){
+  let html="";
+  if(c&&T.some(k=>c[k]&&c[k].length)){
+    const kinds=[["flatrate","Stream"],["free","Free"],["ads","Free with ads"],["rent","Rent"],["buy","Buy"]];
+    html=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"");
+  }else{
     const alt=Object.keys(COUNTRIES).filter(k=>k!==country&&provs&&provs[k]).slice(0,4).map(k=>{
       const names=[...new Set(T.flatMap(t=>provs[k][t]||[]).map(x=>x.provider_name))].slice(0,6);
       return names.length?`<div class="kind">${esc(COUNTRIES[k])}</div><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>`:"";
     }).join("");
-    $("where").innerHTML=`<p class="note">No streaming listing for ${esc(COUNTRIES[country])} on TMDB for this movie.${alt?" It is listed in these countries:":" Try another country at the top."}</p>`+alt+gs;
-    return;
+    html=`<p class="note">No official streaming listing for ${esc(COUNTRIES[country])} on TMDB for this movie.${alt?" It is listed in these countries:":""}</p>`+alt;
   }
-  const kinds=[["flatrate","Stream"],["free","Free"],["ads","Free with ads"],["rent","Rent"],["buy","Buy"]];
-  $("where").innerHTML=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"")+gs;
+  $("where").innerHTML=html+communityHTML()+gs;
 }
+$("where").addEventListener("click",async e=>{
+  const b=e.target.closest(".add");if(!b||!cur)return;
+  const svc=b.dataset.svc;b.disabled=true;
+  try{
+    const r=await fetch(`${SB_URL}/rest/v1/availability`,{method:"POST",headers:{...SBH,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({movie_id:+cur.id,country,service:svc})});
+    if(!r.ok)throw new Error("x");
+    const sn=getSeen();sn[cur.id+"|"+country+"|"+svc]=1;try{localStorage.setItem("seen",JSON.stringify(sn))}catch(err){}
+    cur.avail=(cur.avail||[]).concat([{country,service:svc}]);
+    showWhere();
+  }catch(err){b.disabled=false;const m=$("amsg");if(m)m.textContent="Couldn’t save. Please try again."}
+});
 function showRevs(){
   const mine=(cur.sbRevs||[]).map(r=>`<div class="rev"><div class="sans">${esc(r.name)} · ${esc(r.rating)}/5</div><p>${esc(r.body)}</p></div>`).join("");
   const fail=cur.sbFail?`<p class="note">Visitor reviews couldn’t load right now.</p>`:"";

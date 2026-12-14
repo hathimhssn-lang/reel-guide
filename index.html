@@ -200,7 +200,15 @@ async function openMovie(id){
 }
 function showWhere(){
   const c=(provs||{})[country];
-  if(!c){$("where").innerHTML=`<p class="note">No streaming information for ${esc(COUNTRIES[country])}. Try another country above, or check the services you use.</p>`;return}
+  const T=["flatrate","free","ads","rent","buy"];
+  if(!c||!T.some(k=>c[k]&&c[k].length)){
+    const alt=Object.keys(COUNTRIES).filter(k=>k!==country&&provs&&provs[k]).slice(0,4).map(k=>{
+      const names=[...new Set(T.flatMap(t=>provs[k][t]||[]).map(x=>x.provider_name))].slice(0,6);
+      return names.length?`<div class="kind">${esc(COUNTRIES[k])}</div><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>`:"";
+    }).join("");
+    $("where").innerHTML=`<p class="note">No streaming listing for ${esc(COUNTRIES[country])} on TMDB for this movie.${alt?" It is listed in these countries:":" Try another country at the top."}</p>`+alt;
+    return;
+  }
   const kinds=[["flatrate","Stream"],["free","Free"],["ads","Free with ads"],["rent","Rent"],["buy","Buy"]];
   $("where").innerHTML=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"");
 }

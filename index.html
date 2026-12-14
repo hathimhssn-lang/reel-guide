@@ -191,7 +191,7 @@ async function openMovie(id){
   try{
     const [m,p,r,sb]=await Promise.all([tmdb("/movie/"+id),tmdb(`/movie/${id}/watch/providers`),tmdb(`/movie/${id}/reviews`),sbGet(id).catch(()=>null)]);
     cur={id,tmdbRevs:r.results||[],sbRevs:sb||[],sbFail:sb===null};provs=p.results||{};
-    $("dt").textContent=m.title;
+    $("dt").textContent=m.title;cur.title=m.title;
     $("dm").textContent=[(m.release_date||"").slice(0,4),(m.genres||[]).map(g=>g.name).join(", "),m.runtime?m.runtime+" min":"",m.vote_average?"TMDB score "+m.vote_average.toFixed(1):""].filter(Boolean).join(" · ");
     $("ds").textContent=m.overview||"No description available yet.";
     if(m.poster_path){$("dimg").src=IMG+"w342"+m.poster_path;$("dimg").alt=m.title+" poster"}
@@ -201,16 +201,17 @@ async function openMovie(id){
 function showWhere(){
   const c=(provs||{})[country];
   const T=["flatrate","free","ads","rent","buy"];
+  const gs=cur&&cur.title?`<p class="note" style="margin-top:14px"><a href="https://www.google.com/search?q=${encodeURIComponent(cur.title+" where to watch")}" target="_blank" rel="noopener" style="color:var(--teal)">Not sure? Check on Google what’s available where you live →</a></p>`:"";
   if(!c||!T.some(k=>c[k]&&c[k].length)){
     const alt=Object.keys(COUNTRIES).filter(k=>k!==country&&provs&&provs[k]).slice(0,4).map(k=>{
       const names=[...new Set(T.flatMap(t=>provs[k][t]||[]).map(x=>x.provider_name))].slice(0,6);
       return names.length?`<div class="kind">${esc(COUNTRIES[k])}</div><div class="chips">${names.map(n=>`<span class="chip">${esc(n)}</span>`).join("")}</div>`:"";
     }).join("");
-    $("where").innerHTML=`<p class="note">No streaming listing for ${esc(COUNTRIES[country])} on TMDB for this movie.${alt?" It is listed in these countries:":" Try another country at the top."}</p>`+alt;
+    $("where").innerHTML=`<p class="note">No streaming listing for ${esc(COUNTRIES[country])} on TMDB for this movie.${alt?" It is listed in these countries:":" Try another country at the top."}</p>`+alt+gs;
     return;
   }
   const kinds=[["flatrate","Stream"],["free","Free"],["ads","Free with ads"],["rent","Rent"],["buy","Buy"]];
-  $("where").innerHTML=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"");
+  $("where").innerHTML=kinds.filter(k=>c[k[0]]&&c[k[0]].length).map(k=>`<div class="kind">${k[1]}</div><div class="chips">${c[k[0]].map(x=>`<span class="chip">${esc(x.provider_name)}</span>`).join("")}</div>`).join("")+(c.link?`<p class="note"><a href="${esc(c.link)}" target="_blank" rel="noopener" style="color:var(--teal)">See all options on TMDB / JustWatch</a></p>`:"")+gs;
 }
 function showRevs(){
   const mine=(cur.sbRevs||[]).map(r=>`<div class="rev"><div class="sans">${esc(r.name)} · ${esc(r.rating)}/5</div><p>${esc(r.body)}</p></div>`).join("");

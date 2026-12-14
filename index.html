@@ -4,85 +4,99 @@
 <meta charset="utf-8">
 <title>Reel Guide – Find any movie, where to watch it, and what people think</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="logo.png" type="image/png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#e6f2f1;--surface:rgba(255,255,255,.5);--ink:#10272a;--muted:#46605f;--line:rgba(255,255,255,.7);--accent:#d9452f;--accent-ink:#fff;--teal:#0b5560;
---glass:rgba(255,255,255,.42);--glass-hi:rgba(255,255,255,.64);--rim:rgba(255,255,255,.8);--shadow:0 8px 30px rgba(20,60,70,.14);--dlg:rgba(255,255,255,.74);
---b1:#5fd4d0;--b2:#b69cff;--b3:#ffb4a0}
-@media (prefers-color-scheme:dark){:root{--bg:#07171a;--surface:rgba(255,255,255,.07);--ink:#eaf3f2;--muted:#a3bbbc;--line:rgba(255,255,255,.14);--accent:#ff7a63;--accent-ink:#1a0c09;--teal:#7fe0e3;
---glass:rgba(255,255,255,.08);--glass-hi:rgba(255,255,255,.16);--rim:rgba(255,255,255,.22);--shadow:0 8px 30px rgba(0,0,0,.4);--dlg:rgba(14,32,36,.74);
---b1:#0f7f86;--b2:#4b2fa3;--b3:#a2402f}}
+:root{color-scheme:dark;--bg:#07070d;--ink:#f2f1f8;--muted:#a9a8c0;--line:rgba(255,255,255,.12);--accent:#ff4d8d;--accent-ink:#fff;--teal:#8fd8ff;
+--glass:rgba(255,255,255,.07);--glass-hi:rgba(255,255,255,.14);--rim:rgba(255,255,255,.16);--shadow:0 10px 40px rgba(0,0,0,.45);--dlg:rgba(18,16,32,.8)}
 *{box-sizing:border-box}
-html{background:var(--bg)}
+html{background:#07070d;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;color:var(--ink);font:17px/1.6 "Source Serif 4",Georgia,serif}
-body::before{content:"";position:fixed;inset:0;z-index:-1;opacity:.8;background:radial-gradient(45vmax 45vmax at 8% 6%,var(--b1),transparent 65%),radial-gradient(50vmax 50vmax at 96% 28%,var(--b2),transparent 65%),radial-gradient(55vmax 55vmax at 38% 106%,var(--b3),transparent 65%)}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;filter:blur(24px);background:radial-gradient(38vmax 38vmax at 15% 12%,rgba(91,61,245,.6),transparent 62%),radial-gradient(34vmax 34vmax at 88% 18%,rgba(255,61,129,.4),transparent 62%),radial-gradient(40vmax 40vmax at 70% 88%,rgba(25,211,255,.28),transparent 62%),radial-gradient(30vmax 30vmax at 8% 85%,rgba(255,150,60,.2),transparent 62%);animation:drift 30s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate3d(3%,-2%,0) scale(1.08) rotate(2deg)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.08;mix-blend-mode:overlay;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
 h1,h2,h3,button,input,select,.sans{font-family:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif}
-header{padding:48px 20px 24px;max-width:1100px;margin:0 auto}
-h1{font-size:clamp(2.6rem,9vw,5.5rem);line-height:.95;margin:0 0 14px;font-weight:800;letter-spacing:-.03em;color:var(--teal)}
-header p{max-width:52ch;margin:0;color:var(--muted);font-size:1.15rem}
-.bar{max-width:1100px;margin:0 auto;padding:0 20px 20px;display:flex;flex-wrap:wrap;gap:10px}
-input,select{font-size:1rem;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
-input{flex:1 1 220px}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.nav{position:sticky;top:0;z-index:20;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--glass);border-bottom:1px solid var(--rim);-webkit-backdrop-filter:blur(22px) saturate(1.8);backdrop-filter:blur(22px) saturate(1.8)}
+.nav-in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font:800 1.35rem "Bricolage Grotesque",sans-serif;color:#fff;text-decoration:none;display:flex;align-items:center;gap:9px;letter-spacing:-.02em;margin-right:auto}
+.logo img{display:block;height:54px;width:auto}
+@media (max-width:520px){.logo img{height:44px}}
+.dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#ffb36b);box-shadow:0 0 0 4px rgba(255,77,141,.25),0 0 18px rgba(255,77,141,.6)}
+input,select,textarea{font-size:1rem;padding:11px 14px;border-radius:14px;color:var(--ink)}
+input,select,textarea,.chip,.close{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--shadow),inset 0 1px 0 var(--rim)}
+.nav input{flex:1 1 180px;max-width:380px}
+
+.hero{max-width:1100px;margin:0 auto;padding:46px 20px 26px}
+.eyebrow{font:700 .78rem "Bricolage Grotesque",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hero h1{font-size:clamp(2.4rem,8vw,5rem);line-height:1.02;margin:8px 0 14px;font-weight:800;letter-spacing:-.035em;max-width:14ch;padding-bottom:.08em;background:linear-gradient(110deg,#ffffff 10%,#9fd9ff 45%,#ff6aa8 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:52ch;margin:0;color:var(--muted);font-size:1.15rem}
+
+.feature{width:calc(100% - 32px);max-width:1068px;margin:4px auto 38px;min-height:320px;border-radius:30px;background-size:cover;background-position:center 25%;background-color:var(--glass);overflow:hidden;border:1px solid var(--rim);box-shadow:0 20px 60px rgba(0,0,0,.4);display:flex;align-items:flex-end}
+.feature[hidden]{display:none}
+.f-in{margin:14px;padding:20px 22px;max-width:500px;border-radius:22px;background:rgba(10,25,30,.52);color:#fff;border:1px solid rgba(255,255,255,.25);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.f-in .eyebrow{color:rgba(255,255,255,.75)}
+.f-in h2{margin:4px 0 6px;font-size:1.8rem;line-height:1.1}
+.f-in p{margin:0 0 14px;font-size:.98rem;opacity:.92}
+
 main{max-width:1100px;margin:0 auto;padding:0 20px 40px}
-h2.sec{font-size:1.3rem;margin:0 0 14px}
+h2.sec{display:flex;align-items:center;gap:10px;font-size:1.5rem;margin:0 0 16px}
+h2.sec::before{content:"";width:6px;height:26px;border-radius:4px;background:linear-gradient(#7a5cff,#ff4d8d)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px}
-.card{all:unset;cursor:pointer;display:block;background:var(--surface);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.card img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
+.card{display:block;width:100%;padding:0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;border-radius:20px;overflow:hidden;background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--shadow),inset 0 1px 0 var(--rim);transition:transform .2s ease,background .2s ease}
+.card:hover{background:var(--glass-hi);transform:translateY(-4px)}
+.card:active{transform:scale(.97)}
+.pw{position:relative}
+.pw img,.ph{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:var(--line)}
 .ph{display:flex;align-items:center;justify-content:center;padding:10px;text-align:center;font:800 1rem "Bricolage Grotesque",sans-serif;color:var(--muted)}
+.badge{position:absolute;top:10px;right:10px;padding:3px 10px;border-radius:99px;font:800 .82rem "Bricolage Grotesque",sans-serif;color:#fff;background:rgba(10,25,30,.55);border:1px solid rgba(255,255,255,.3);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .meta{padding:10px 12px 12px}
-.meta h3{margin:0;font-size:.98rem;line-height:1.25}
+.meta h3{margin:0;font-size:.98rem;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta p{margin:2px 0 0;color:var(--muted);font-size:.88rem}
-.score{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;color:var(--accent)}
 .msg{padding:30px 0;color:var(--muted)}
-.btn{border:0;background:var(--accent);color:var(--accent-ink);padding:12px 20px;border-radius:10px;font-weight:800;font-size:1rem;cursor:pointer}
+
+.btn{background:linear-gradient(135deg,#7a5cff,#ff4d8d);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:99px;padding:12px 20px;font-weight:800;font-size:1rem;cursor:pointer;box-shadow:0 8px 24px rgba(255,77,141,.35),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s,filter .15s}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.6}
 .more{display:block;margin:26px auto 0}
-dialog{border:0;border-radius:16px;padding:0;max-width:700px;width:calc(100% - 24px);background:var(--surface);color:var(--ink);max-height:90vh}
-dialog::backdrop{background:rgba(5,20,20,.6)}
-.d-top{display:flex;gap:18px;padding:22px;border-bottom:1px solid var(--line)}
-.d-top img{width:130px;flex:none;border-radius:10px;align-self:flex-start}
+
+dialog{border:1px solid var(--rim);border-radius:28px;padding:0;max-width:700px;width:calc(100% - 24px);background:var(--dlg);color:var(--ink);max-height:90vh;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,30,35,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.d-top{display:flex;gap:18px;padding:22px;border-bottom:1px solid var(--rim)}
+.d-top img{width:130px;flex:none;border-radius:12px;align-self:flex-start}
+.d-top h2{margin:0;font-size:1.6rem}
 .d-body{padding:0 22px 22px;overflow:auto}
-.close{position:absolute;top:10px;right:10px;border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:1.2rem;cursor:pointer}
+.close{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;font-size:1.2rem;cursor:pointer}
 h2{font-size:1.1rem;margin:22px 0 8px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:5px 13px;font:500 .9rem "Bricolage Grotesque",sans-serif}
+.chip{border-radius:99px;padding:5px 13px;font:500 .9rem "Bricolage Grotesque",sans-serif}
 .kind{font:500 .85rem "Bricolage Grotesque",sans-serif;color:var(--muted);margin:10px 0 4px}
 .rev{border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin:12px 0}
 .rev .sans{font-size:.9rem;color:var(--muted)}
 .rev p{margin:2px 0 0}
 form{display:grid;gap:10px;margin-top:10px}
-textarea{font:inherit;padding:11px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:80px;resize:vertical}
+textarea{min-height:80px;resize:vertical;font:inherit}
 .note{font-size:.85rem;color:var(--muted)}
-footer{max-width:1100px;margin:0 auto;padding:0 20px 40px}
+footer{width:calc(100% - 32px);max-width:1068px;margin:10px auto calc(40px + env(safe-area-inset-bottom,0px));padding:20px 22px;border-radius:22px;background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+footer img{display:block;margin-bottom:10px}
 @media (max-width:520px){.d-top{flex-direction:column}}
-/* Glass coating */
-.card,input,select,textarea,.chip,.close{background:var(--glass);border:1px solid var(--rim);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:var(--shadow),inset 0 1px 0 var(--rim)}
-.card{border-radius:20px;transition:transform .2s ease,background .2s ease}
-.card:hover{background:var(--glass-hi);transform:translateY(-4px)}
-.card:active{transform:scale(.97)}
-input,select,textarea{border-radius:14px}
-.chip{border-radius:99px}
-.close{border-radius:50%}
-.btn{background:linear-gradient(180deg,rgba(255,140,115,.95),rgba(214,70,50,.95));color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:99px;box-shadow:0 6px 18px rgba(214,70,50,.35),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s,filter .15s}
-.btn:hover{filter:brightness(1.07)}
-.btn:active{transform:scale(.96)}
-.btn:disabled{opacity:.6}
-dialog{background:var(--dlg);border:1px solid var(--rim);border-radius:28px;-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);box-shadow:0 24px 70px rgba(0,0,0,.35)}
-dialog::backdrop{background:rgba(10,30,35,.35);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.d-top{border-bottom-color:var(--rim)}
-@media (prefers-reduced-motion:reduce){.card,.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}.card,.btn{transition:none}}
 </style>
 </head>
 <body>
-<header>
-  <h1>Reel Guide</h1>
-  <p>Find any movie, see where you can watch it, and read honest reviews from real viewers.</p>
-</header>
-<div class="bar">
-  <input id="q" type="search" placeholder="Search by title" aria-label="Search by title">
+<nav class="nav"><div class="nav-in">
+  <a class="logo" href="#" aria-label="Reel Guide home"><img src="logo.png" alt="Reel Guide" width="96" height="49"></a>
+  <input id="q" type="search" placeholder="Search any movie" aria-label="Search by title">
   <select id="country" aria-label="Your country"></select>
-</div>
+</div></nav>
+<header class="hero">
+  <span class="eyebrow">Movies · Where to watch · Real reviews</span>
+  <h1>Find your next favourite film.</h1>
+  <p>Search any movie, see which service has it in your country, and read honest reviews from real viewers.</p>
+</header>
+<section class="feature" id="feature" hidden></section>
 <main>
   <h2 class="sec" id="heading">Popular right now</h2>
   <div class="grid" id="grid"></div>
@@ -90,13 +104,13 @@ dialog::backdrop{background:rgba(10,30,35,.35);-webkit-backdrop-filter:blur(6px)
   <button class="btn more" id="more" hidden>Show more</button>
 </main>
 <footer class="note">
-  <a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="tmdb-logo.svg" alt="TMDB" height="18" style="display:block;margin-bottom:10px" onerror="this.style.display='none'"></a>
+  <a href="https://www.themoviedb.org" target="_blank" rel="noopener"><img src="tmdb-logo.svg" alt="TMDB" height="18" onerror="this.style.display='none'"></a>
   This product uses the TMDB API but is not endorsed or certified by TMDB. Movie data and images come from TMDB. Streaming availability data is provided by JustWatch.
 </footer>
 
 <dialog id="dlg" aria-labelledby="dt">
   <button class="close" id="x" aria-label="Close">×</button>
-  <div class="d-top"><img id="dimg" alt=""><div><h2 id="dt" style="margin:0;font-size:1.6rem"></h2><p class="note" id="dm" style="margin:4px 0 10px"></p><p id="ds" style="margin:0"></p></div></div>
+  <div class="d-top"><img id="dimg" alt=""><div><h2 id="dt"></h2><p class="note" id="dm" style="margin:4px 0 10px"></p><p id="ds" style="margin:0"></p></div></div>
   <div class="d-body">
     <h2>Where to watch</h2><div id="where"></div>
     <h2>Reviews</h2><div id="revs"></div>
@@ -123,8 +137,6 @@ async function tmdb(path,params={}){
   if(!r.ok)throw new Error("Request failed ("+r.status+")");
   return r.json();
 }
-let country="LK";try{country=localStorage.getItem("country")||"LK"}catch(e){}
-$("country").innerHTML=Object.entries(COUNTRIES).map(([c,n])=>`<option value="${c}"${c===country?" selected":""}>${n}</option>`).join("");
 const SB_URL="https://loaccpaxyropvhilphny.supabase.co";
 const SB_KEY="sb_publishable_5b-6z1nJzYhCxtsdUaowUw_Tl3H-p6a";
 const SBH={apikey:SB_KEY};
@@ -133,6 +145,8 @@ async function sbGet(id){
   if(!r.ok)throw new Error("reviews");
   return r.json();
 }
+let country="LK";try{country=localStorage.getItem("country")||"LK"}catch(e){}
+$("country").innerHTML=Object.entries(COUNTRIES).map(([c,n])=>`<option value="${c}"${c===country?" selected":""}>${n}</option>`).join("");
 
 let page=1,mode="popular",term="";
 async function load(reset){
@@ -140,11 +154,21 @@ async function load(reset){
   $("msg").hidden=true;
   try{
     const d=mode==="popular"?await tmdb("/movie/popular",{page}):await tmdb("/search/movie",{query:term,page});
-    $("grid").insertAdjacentHTML("beforeend",d.results.map(m=>`<button class="card" data-id="${m.id}">${m.poster_path?`<img loading="lazy" src="${IMG}w342${m.poster_path}" alt="">`:`<div class="ph">${esc(m.title)}</div>`}<div class="meta"><h3>${esc(m.title)}</h3><p>${(m.release_date||"").slice(0,4)||"–"} · <span class="score">${m.vote_average?m.vote_average.toFixed(1):"–"}</span></p></div></button>`).join(""));
+    if(mode==="popular"&&page===1)feature(d.results[0]);else if(mode!=="popular")$("feature").hidden=true;
+    $("grid").insertAdjacentHTML("beforeend",d.results.map(m=>`<button class="card" data-id="${m.id}"><div class="pw">${m.poster_path?`<img loading="lazy" src="${IMG}w342${m.poster_path}" alt="">`:`<div class="ph">${esc(m.title)}</div>`}${m.vote_average?`<span class="badge">★ ${m.vote_average.toFixed(1)}</span>`:""}</div><div class="meta"><h3>${esc(m.title)}</h3><p>${(m.release_date||"").slice(0,4)||"–"}</p></div></button>`).join(""));
     $("more").hidden=page>=d.total_pages;
     if(!$("grid").children.length){$("msg").textContent="No movies found. Try a different title.";$("msg").hidden=false;}
   }catch(e){$("msg").textContent="Couldn’t load movies. Check that your TMDB_TOKEN is set and try again.";$("msg").hidden=false;}
 }
+function feature(m){
+  const f=$("feature");
+  if(!m||!m.backdrop_path){f.hidden=true;return}
+  const o=m.overview||"";
+  f.hidden=false;
+  f.style.backgroundImage=`url(${IMG}w1280${m.backdrop_path})`;
+  f.innerHTML=`<div class="f-in"><span class="eyebrow">Trending pick</span><h2>${esc(m.title)}</h2><p>${esc(o.length>170?o.slice(0,170)+"…":o)}</p><button class="btn" data-id="${m.id}">Where to watch</button></div>`;
+}
+$("feature").addEventListener("click",e=>{const b=e.target.closest("button");if(b)openMovie(b.dataset.id)});
 let tm;
 $("q").addEventListener("input",()=>{
   clearTimeout(tm);
